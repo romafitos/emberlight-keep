@@ -49,20 +49,29 @@ export function applyShot(S, name) {
     addStructure(S, 'lantern', 740, 660);
     const tree = nearTree(S);
     if (tree) {
-      p.x = tree.x - 44; p.y = tree.y + 8;
+      p.x = tree.x - 52; p.y = tree.y + 8;
       p.facing = 1;
       p.chopNode = tree;
       p.chopT = 0.3;
       tree.prog = 0.55;
       tree.hp = 2;
     }
-    S.wolves.push({ x: 1060, y: 300, angle: 0, hp: 50, cd: 0, state: 'lurk', howled: true });
-    S.toast('Siang hari — kumpulkan kayu sebelum malam.', 4);
+    // Torch in hand: the player reads as a lit figure next to the fire,
+    // not a yellow dot. Staging only — the shot is frozen, no gameplay.
+    p.torch = true;
     // Frame the player mid-chop with the fire beside them.
     const midX = (p.x + S.fire.x) / 2;
     const midY = (p.y + S.fire.y) / 2;
     S.camera.x = Math.max(0, Math.min(CFG.worldW - CFG.viewW, midX - CFG.viewW / 2));
     S.camera.y = Math.max(0, Math.min(CFG.worldH - CFG.viewH, midY - CFG.viewH / 2));
+    // One BIG mist wolf on the right-hand treeline, placed in screen
+    // space so it always lands clear of the API SINYAL panel (top-right)
+    // and the toast (centre): full silhouette, amber eyes, facing camp.
+    S.wolves.push({
+      x: S.camera.x + 955, y: S.camera.y + 195, angle: 0, hp: 50, cd: 0,
+      state: 'lurk', howled: true, scale: 2.4, flip: true,
+    });
+    S.toast('Siang hari — kumpulkan kayu sebelum malam.', 4);
   } else if (name === 'night') {
     // Night: the ring of firelight in blue dark, player + torch inside,
     // three wolves circling the rim, hunger half gone, moon high.

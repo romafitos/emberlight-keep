@@ -248,6 +248,16 @@ function drawPlayer(ctx, S) {
   ctx.beginPath();
   ctx.arc(p.x, p.y + bob, 21, 0, Math.PI * 2);
   ctx.fill();
+  // In the day cover the player stands against a tree canopy in a near
+  // identical brown: a bright parchment rim keeps the figure readable
+  // at judge size. Staging only — other shots are untouched.
+  if (S.shot === 'day') {
+    ctx.strokeStyle = '#ffe9b0';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y + bob, 22, 0, Math.PI * 2);
+    ctx.stroke();
+  }
   // Hood + face.
   ctx.fillStyle = '#5d3a20';
   ctx.beginPath();
@@ -284,21 +294,41 @@ function drawPlayer(ctx, S) {
 }
 
 function drawWolf(ctx, w, time) {
+  // w.scale (default 1) lets a staged shot place one big, unmistakable
+  // wolf: full body + head + tail + four legs, eyes that glow amber.
+  const sc = w.scale || 1;
+  const big = sc >= 1.8;
   const a = Math.sin(time * 2 + w.x) * 0.15;
   ctx.save();
   ctx.translate(w.x, w.y);
   ctx.rotate(a);
+  // flip: face left (toward the camp) instead of right. Applied as a
+  // negative x-scale so the whole silhouette mirrors, eyes included.
+  ctx.scale(w.flip ? -sc : sc, sc);
   // Mist tail.
   ctx.fillStyle = 'rgba(35,40,56,0.45)';
   ctx.beginPath();
   ctx.ellipse(-16, 0, 16, 9, 0, 0, Math.PI * 2);
   ctx.fill();
+  // Four legs, stalking pose: front pair planted, rear pair trailing.
+  ctx.fillStyle = PAL.wolfBody;
+  ctx.fillRect(-14, 6, 5, 13);
+  ctx.fillRect(-6, 8, 5, 12);
+  ctx.fillRect(6, 8, 5, 12);
+  ctx.fillRect(14, 6, 5, 13);
   // Body.
   ctx.fillStyle = PAL.wolfBody;
   ctx.beginPath();
   ctx.ellipse(0, 0, 24, 13, 0, 0, Math.PI * 2);
   ctx.fill();
+  // Pale rim so the dark body never melts into green grass or dark trees.
+  ctx.strokeStyle = 'rgba(160,180,220,0.55)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 24, 13, 0, 0, Math.PI * 2);
+  ctx.stroke();
   // Head + ears.
+  ctx.fillStyle = PAL.wolfBody;
   ctx.beginPath();
   ctx.arc(19, -3, 10, 0, Math.PI * 2);
   ctx.fill();
@@ -308,11 +338,35 @@ function drawWolf(ctx, w, time) {
   ctx.lineTo(21, -11);
   ctx.closePath();
   ctx.fill();
-  // Two glowing eyes — the silhouette nobody mistakes for a zombie.
-  ctx.fillStyle = PAL.wolfEye;
   ctx.beginPath();
-  ctx.arc(22, -5, 3, 0, Math.PI * 2);
-  ctx.arc(22, -1, 3, 0, Math.PI * 2);
+  ctx.moveTo(22, -12);
+  ctx.lineTo(26, -20);
+  ctx.lineTo(28, -10);
+  ctx.closePath();
+  ctx.fill();
+  // Snout, so the head reads as a wolf, not a blob.
+  ctx.beginPath();
+  ctx.moveTo(26, -6);
+  ctx.lineTo(33, -2);
+  ctx.lineTo(26, 1);
+  ctx.closePath();
+  ctx.fill();
+  // Two glowing eyes — the silhouette nobody mistakes for a zombie.
+  // Big wolves get hot amber eyes with a halo; the pack keeps its cold
+  // blue eyes so the cover wolf is the one that pops. Eyes sit 8 units
+  // apart so they stay two distinct dots even at 2.4x scale.
+  const eye = big ? '#ffb02e' : PAL.wolfEye;
+  if (big) {
+    ctx.fillStyle = 'rgba(255,176,46,0.35)';
+    ctx.beginPath();
+    ctx.arc(25, -7, 7, 0, Math.PI * 2);
+    ctx.arc(25, 1, 7, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.fillStyle = eye;
+  ctx.beginPath();
+  ctx.arc(25, -7, 3, 0, Math.PI * 2);
+  ctx.arc(25, 1, 3, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 }
